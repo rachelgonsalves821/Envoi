@@ -1059,7 +1059,9 @@ const remoteAuth = (() => {
     fetchClientMetadata: createClientMetadataFetch({ destination: createWakeDestination({ env: process.env }) })
   });
   const sealer = createAuthorizationRequestSealer({ keyMaterial: connectorEncryptionKey() });
-  return { origin, resource: origin ? resourceFor(origin) : null, sealer, resolveClient, authorize: createAuthorizeRequestHandler({ origin, flags: onboardingFlags, resolveClient, sealer }) };
+  return { origin, resource: origin ? resourceFor(origin) : null, sealer, resolveClient, authorize: createAuthorizeRequestHandler({
+    origin, flags: onboardingFlags, resolveClient, sealer, openAiPortalCallbackId: process.env.ENVOI_OPENAI_PORTAL_CALLBACK_ID
+  }) };
 })();
 // x-endpoints: every agent-remote-auth endpoint. Anything else under these prefixes answers FEATURE_DISABLED.
 const remoteAuthPath = pathname => pathname === '/.well-known/oauth-protected-resource' || pathname === '/.well-known/oauth-protected-resource/mcp'

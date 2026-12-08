@@ -337,11 +337,21 @@ export function createAuthorizationRequestSealer({ keyMaterial, now = () => Date
 }
 
 const printableAscii = /^[\x20-\x7E]+$/;
+const openAiPortalStateLimit = 1536;
+
+// The compatibility path is opt-in for one published portal callback. All
+// clients still resolve and validate their metadata and exact redirect first.
+function matchesOpenAiPortal(client, redirectUri, callbackId) {
+  if (typeof callbackId !== 'string' || !/^[A-Za-z0-9_-]{1,64}$/.test(callbackId)) return false;
+  return client.registration === 'metadata_document'
+    && client.clientId === `https://chatgpt.com/oauth/${callbackId}/client.json`
+    && redirectUri === `https://chatgpt.com/connector/oauth/${callbackId}`;
+}
 // §4.1, x-authorize-checks. Returns one of:
 // - { featureDisabled: true }               row 1 (the caller answers 404 FEATURE_DISABLED);
 // - { location }                            a 302 to Envoi's own page, to the client with an error, or to consent.
 // Nothing is written: an unauthenticated request cannot fill storage.
-export function createAuthorizeRequestHandler({ origin, flags, resolveClient, sealer }) {
+export function createAuthorizeRequestHandler({ origin, flags, resolveClient, sealer, openAiPortalCallbackId }) {
   const resource = resourceFor(origin);
   const envoiPage = error => ({ location: `${origin}/authorize-agent?error=${error}` });
   return async searchParams => {
@@ -354,8 +364,10 @@ export function createAuthorizeRequestHandler({ origin, flags, resolveClient, se
     const redirectUri = get('redirect_uri');
     if (!redirectMatches(client.redirectUris, redirectUri)) return envoiPage('invalid_redirect_uri');
     // From here every error goes to the checked redirect_uri (RFC 6749 §4.1.2.1, RFC 9207).
+    const portalRequest = matchesOpenAiPortal(client, redirectUri, openAiPortalCallbackId);
     const state = get('state');
-    const stateValid = state === null || (state.length >= 1 && state.length <= remoteAuthLimits.stateMaxLength && printableAscii.test(state));
+    const stateLimit = portalRequest ? openAiPortalStateLimit : remoteAuthLimits.stateMaxLength;
+    const stateValid = state === null || (state.length >= 1 && state.length <= stateLimit && printableAscii.test(state));
     const toClient = error => {
       const url = new URL(redirectUri);
       url.searchParams.append('error', error);
@@ -368,7 +380,9 @@ export function createAuthorizeRequestHandler({ origin, flags, resolveClient, se
     const challenge = get('code_challenge');
     if (!challenge || !/^[A-Za-z0-9_-]{43}$/.test(challenge)) return toClient('invalid_request');
     if (get('code_challenge_method') !== 'S256') return toClient('invalid_request');
-    if (get('resource') !== resource) return toClient('invalid_target');
+    const requestedResource = get('resource');
+    const resolvedResource = portalRequest && requestedResource === null ? resource : requestedResource;
+    if (resolvedResource !== resource) return toClient('invalid_target');
     const scopeParam = get('scope');
     const requested = scopeParam === null ? defaultScope.split(' ') : scopeParam.split(' ');
     const known = remoteAuthScopes.map(entry => entry.scope);
