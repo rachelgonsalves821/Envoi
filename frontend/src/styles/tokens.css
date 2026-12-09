@@ -1,4 +1,8 @@
 :root {
+  --icon-sm: 16px;
+  --icon-md: 20px;
+  --icon-lg: 24px;
+  --touch-target: 44px;
   color-scheme: light;
   --color-porcelain: #F7F6F2;
   --color-paper: #FDFCF9;
