@@ -1,0 +1,41 @@
+name: Verify deployed sidebar release
+on:
+  push:
+    branches: [verify/sidebar-production-release]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Check public production release and readiness (read-only)
+        env:
+          EXPECTED_SHA: 'dfa5cac4d104dc45d447fd127360a55552a3bc33'
+        run: |
+          node --input-type=module <<'JS'
+          const origin = 'https://www.envoi-agents.com';
+          const expected = process.env.EXPECTED_SHA;
+          let ok = true;
+          for (const path of ['/health', '/ready']) {
+            try {
+              const response = await fetch(origin + path, {
+                signal: AbortSignal.timeout(20000),
+                redirect: 'error',
+                headers: { 'cache-control': 'no-cache', accept: 'application/json' }
+              });
+              const data = await response.json();
+              const sha = data?.releaseSha;
+              const ready = data?.ready === true;
+              console.log(JSON.stringify({path, status: response.status, releaseSha: typeof sha === 'string' && /^[0-9a-f]{40}$/.test(sha) ? sha : null, ready, matchesExpected: sha === expected}));
+              if (!response.ok || sha !== expected || (path === '/ready' && !ready)) ok = false;
+            } catch (error) {
+              console.error(path + ': ' + (error?.cause?.code || error?.name || 'request failed'));
+              ok = false;
+            }
+          }
+          if (!ok) process.exitCode = 1;
+          JS
