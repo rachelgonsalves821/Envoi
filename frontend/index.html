@@ -16,9 +16,41 @@
     <meta name="twitter:title" content="Envoi — Delegation you can trust" />
     <meta name="twitter:description" content="Envoi gives you quiet, accountable oversight of delegated work." />
     <title>Envoi — Delegation you can trust</title>
+    <!-- Critical shell styles are intentionally inline: the app is served as one HTML document. -->
+    <style>
+      .boot-shell{--boot-line:#e6e8eb;--boot-fill:#edf0f2;--boot-bg:#f7f7f5;--boot-inset:clamp(18px,3vw,42px);display:grid;grid-template-columns:256px minmax(0,1fr);width:100%;height:100dvh;box-sizing:border-box;overflow:hidden;background:#fff; padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+      .boot-shell *{box-sizing:border-box}
+      .initial-app-skeleton{display:none}
+      html[data-envoi-app-boot] .initial-app-skeleton{display:grid}
+      html[data-envoi-app-boot] body{margin:0}
+      .boot-nav{padding:22px 14px 16px;border-right:1px solid var(--boot-line);min-width:0;overflow:hidden}
+      .boot-brand{display:flex;align-items:center;gap:10px;padding:4px 10px 24px;height:66px}
+      .boot-brand span:first-child{width:38px;height:38px;border-radius:10px;background:var(--boot-fill)}
+      .boot-brand span:last-child{width:65px;height:17px;border-radius:5px;background:var(--boot-fill)}
+      .boot-nav-group{margin:0 0 22px;display:grid;gap:6px}
+      .boot-nav-heading{width:70px;height:12px;border-radius:4px;background:var(--boot-fill);margin:0 10px 6px}
+      .boot-nav-item{height:38px;border-radius:8px;background:var(--boot-fill);margin:0 10px}
+      .boot-main{min-width:0;overflow:hidden;background:var(--boot-bg);padding:56px var(--boot-inset) 0}
+      .boot-header{display:grid;gap:8px;padding:28px 0 4px}
+      .boot-title{height:42px;width:min(210px,65%);border-radius:7px;background:var(--boot-fill)}
+      .boot-context{height:20px;width:90px;border-radius:5px;background:var(--boot-fill)}
+      .boot-search{height:44px;width:min(420px,100%);margin:14px 0 24px;border:1px solid var(--boot-line);border-radius:12px;background:#fff}
+      .boot-list{border:1px solid var(--boot-line);border-radius:14px;background:#fff;overflow:hidden}
+      .boot-row{min-height:76px;display:flex;align-items:center;gap:12px;padding:14px 20px;border-bottom:1px solid var(--boot-line)}
+      .boot-row:last-child{border-bottom:0}
+      .boot-avatar{width:40px;height:40px;aspect-ratio:1;flex:none;border-radius:50%;background:var(--boot-fill)}
+      .boot-copy{flex:1;min-width:0;display:grid;gap:8px}
+      .boot-copy span,.boot-meta{height:12px;border-radius:4px;background:var(--boot-fill)}
+      .boot-copy span:first-child{width:min(260px,80%)}
+      .boot-copy span:last-child{width:min(410px,94%)}
+      .boot-meta{width:min(76px,20%);flex:none}
+      .boot-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+      @media(max-width:900px){.boot-shell{grid-template-columns:minmax(0,1fr)}.boot-nav{display:none}.boot-main{--boot-inset:16px}.boot-header{padding:24px 0 2px}.boot-title{height:44px}.boot-search{margin-bottom:18px}.boot-row{padding:14px;gap:10px}.boot-avatar{width:32px;height:32px}}
+    </style>
   </head>
   <body>
-    <div id="root"></div>
+    <div id="root"><div class="boot-shell initial-app-skeleton" role="status" aria-label="Loading your delegated work" aria-busy="true"><aside class="boot-nav" aria-hidden="true"><div class="boot-brand"><span></span><span></span></div><div class="boot-nav-group"><span class="boot-nav-heading"></span><span class="boot-nav-item"></span><span class="boot-nav-item"></span><span class="boot-nav-item"></span></div><div class="boot-nav-group"><span class="boot-nav-heading"></span><span class="boot-nav-item"></span><span class="boot-nav-item"></span><span class="boot-nav-item"></span></div><div class="boot-nav-group"><span class="boot-nav-heading"></span><span class="boot-nav-item"></span><span class="boot-nav-item"></span><span class="boot-nav-item"></span><span class="boot-nav-item"></span></div></aside><main class="boot-main" aria-hidden="true"><header class="boot-header"><span class="boot-title"></span><span class="boot-context"></span></header><div class="boot-search"></div><div class="boot-list"><div class="boot-row"><span class="boot-avatar"></span><div class="boot-copy"><span></span><span></span></div><span class="boot-meta"></span></div><div class="boot-row"><span class="boot-avatar"></span><div class="boot-copy"><span></span><span></span></div><span class="boot-meta"></span></div><div class="boot-row"><span class="boot-avatar"></span><div class="boot-copy"><span></span><span></span></div><span class="boot-meta"></span></div><div class="boot-row"><span class="boot-avatar"></span><div class="boot-copy"><span></span><span></span></div><span class="boot-meta"></span></div><div class="boot-row"><span class="boot-avatar"></span><div class="boot-copy"><span></span><span></span></div><span class="boot-meta"></span></div></div></main></div></div>
+    <script>if (location.pathname === '/app' || location.pathname === '/app/') document.documentElement.setAttribute('data-envoi-app-boot','');</script>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>
