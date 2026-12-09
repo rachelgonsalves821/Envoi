@@ -6,7 +6,7 @@ permissions:
   contents: write
 jobs:
   repair:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -20,7 +20,7 @@ jobs:
         shell: bash
         run: |
           npm install --prefix "$RUNNER_TEMP/envoi-browser" --no-audit --no-fund playwright@1.56.1
-          "$RUNNER_TEMP/envoi-browser/node_modules/.bin/playwright" install chromium
+          "$RUNNER_TEMP/envoi-browser/node_modules/.bin/playwright" install --with-deps chromium
           npm run dev:web -- --host 127.0.0.1 > "$RUNNER_TEMP/envoi-vite.log" 2>&1 &
           vite_pid=$!
           trap 'kill "$vite_pid" 2>/dev/null || true' EXIT
