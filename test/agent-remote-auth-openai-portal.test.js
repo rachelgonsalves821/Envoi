@@ -3,8 +3,10 @@ import crypto from 'node:crypto';
 import test from 'node:test';
 import {
   createAuthorizeRequestHandler,
-  createAuthorizationRequestSealer
+  createAuthorizationRequestSealer,
+  matchesOpenAiPortalRequest
 } from '../src/agent-remote-auth.js';
+import { codeGrantParameters } from '../src/agent-remote-auth-token.js';
 import { CONTAINER_ENV_KEYS } from '../worker/runtime-config.js';
 import { selectEnvironment } from '../worker/router.js';
 
@@ -81,4 +83,30 @@ test('the Worker forwards the opt-in setting to the application container', () =
   assert.deepEqual(selectEnvironment({ ENVOI_OPENAI_PORTAL_CALLBACK_ID: callbackId }, CONTAINER_ENV_KEYS, {}),
     { ENVOI_OPENAI_PORTAL_CALLBACK_ID: callbackId });
   assert.deepEqual(selectEnvironment({}, CONTAINER_ENV_KEYS, {}), {});
+});
+
+test('the configured token exchange can use the server audience without accepting an explicit replacement', () => {
+  const form = new Map([
+    ['client_id', clientId], ['code', 'envoi_oauth_code_example'],
+    ['redirect_uri', redirectUri], ['code_verifier', 'A'.repeat(43)]
+  ]);
+  const parse = (configuredId = callbackId) => codeGrantParameters(form, {
+    defaultResource: matchesOpenAiPortalRequest(form.get('client_id'), form.get('redirect_uri'), configuredId) ? resource : undefined
+  });
+
+  assert.equal(parse().resource, resource);
+  assert.equal(parse('another-callback'), null);
+  form.set('code_verifier', 'bad');
+  assert.equal(parse(), null);
+  form.set('code_verifier', 'A'.repeat(43));
+  form.set('resource', '');
+  assert.equal(parse(), null);
+  form.set('resource', 'https://other.example/mcp');
+  assert.equal(parse().resource, 'https://other.example/mcp');
+  form.delete('resource');
+  form.set('redirect_uri', otherRedirectUri);
+  assert.equal(parse(), null);
+  form.set('redirect_uri', redirectUri);
+  form.set('client_id', otherClientId);
+  assert.equal(parse(), null);
 });

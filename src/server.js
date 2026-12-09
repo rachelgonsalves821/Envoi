@@ -87,7 +87,7 @@ import { createCanonicalBrowserGateway } from './provider-browser-poll-canonical
 import { commitment, createMonadPermissionLayer, permissionSnapshot } from './monad-permissions.js';
 import { createMonadAccess } from './monad-access.js';
 import { providerGatewayAuthority, browserPollAvailable } from './onboarding-flags.js';
-import { authorizationServerMetadata, consentClient, consentRedirect, createAuthorizationRequestSealer, createAuthorizeRequestHandler, createClientMetadataFetch, createClientResolver, oauthErrorDescriptions, oauthGrantablePermissions, oauthScopedPermissions, parsePreRegisteredClients, permissionsForScopes, protectedResourceMetadata, remoteAuthEnabled, remoteAuthEndpointServed, remoteAuthLimits, remoteAuthOrigin, remoteAuthScopes, resourceFor, scopeForPermissions } from './agent-remote-auth.js';
+import { authorizationServerMetadata, consentClient, consentRedirect, createAuthorizationRequestSealer, createAuthorizeRequestHandler, createClientMetadataFetch, createClientResolver, matchesOpenAiPortalRequest, oauthErrorDescriptions, oauthGrantablePermissions, oauthScopedPermissions, parsePreRegisteredClients, permissionsForScopes, protectedResourceMetadata, remoteAuthEnabled, remoteAuthEndpointServed, remoteAuthLimits, remoteAuthOrigin, remoteAuthScopes, resourceFor, scopeForPermissions } from './agent-remote-auth.js';
 import { organizationMaximumPermissions } from './agent-approval.js';
 import { sha256Hex } from './agent-registration.js';
 import { createWakeDestination } from './http-wake-destination.js';
@@ -3188,16 +3188,28 @@ async function oauthTokenRequest(req) {
   if (!grantType) return oauthError('invalid_request');
   const bootstrap = grantType === grantTypes.bootstrap;
   if (!Object.values(grantTypes).includes(grantType) || (bootstrap && !onboardingFlags.providerConnectors)) return oauthError('unsupported_grant_type');
-  // Row 2: parameters, before any lookup.
-  const parsed = bootstrap ? bootstrapGrantParameters(params) : grantType === grantTypes.refresh_token ? refreshGrantParameters(params) : codeGrantParameters(params);
+  // Row 2: parameters, before any lookup. The exact configured review client
+  // may omit the audience. Exchange still verifies it against the issued code
+  // and this server after authenticating the client and checking PKCE.
+  const portalRequest = grantType === grantTypes.authorization_code && matchesOpenAiPortalRequest(
+    params.get('client_id'), params.get('redirect_uri'), process.env.ENVOI_OPENAI_PORTAL_CALLBACK_ID);
+  const defaultResource = portalRequest && !params.has('resource') ? remoteAuth.resource : undefined;
+  const parsed = bootstrap ? bootstrapGrantParameters(params) : grantType === grantTypes.refresh_token
+    ? refreshGrantParameters(params) : codeGrantParameters(params, { defaultResource });
   if (!parsed) return oauthError('invalid_request');
   // Row 3.
   const authenticated = await authenticateOAuthClient(req, params);
   if (authenticated.error) return authenticated.error;
   const { client } = authenticated;
+  if (defaultResource && client.registration !== 'metadata_document') return oauthError('invalid_request');
   if (bootstrap && !(client.bootstrapCode && client.tokenEndpointAuthMethod === 'client_secret_basic')) return oauthError('unauthorized_client');
   if (grantType === grantTypes.refresh_token) return refreshOAuthToken(client, parsed);
-  return exchangeOAuthCode(client, parsed, bootstrap ? 'bootstrap_code' : 'authorization_code');
+  const result = await exchangeOAuthCode(client, parsed, bootstrap ? 'bootstrap_code' : 'authorization_code');
+  if (portalRequest) console.info(JSON.stringify({
+    event: 'envoi.openai_portal_token_exchange', resourceProvided: params.has('resource'),
+    status: result.status, error: result.status === 200 ? null : result.body.error
+  }));
+  return result;
 }
 
 // §6.1 rows 4-10, and §8's bootstrap exchange (rows 4, 5 and 8, then 9 and 10, applied to the code). Each row decides before
