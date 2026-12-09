@@ -203,3 +203,55 @@
 .app-shell .case-main { overflow: hidden; }
 .app-shell .decision-card .proposal-option .risk-label { font: inherit; font-size: 12px; font-weight: 600; cursor: pointer; }
 .app-shell .decision-card .proposal-option button.risk-label:hover { background: var(--lx-accent-soft); }
+
+
+/* UI stability: reserve scroll space and keep intrinsic content from expanding grids. */
+.app-shell .case-list, .app-shell .thread-scroll, .app-shell .utility-content, .app-shell .primary-nav { scrollbar-gutter: stable; }
+.app-shell :is(.application,.case-layout,.case-queue,.case-main,.case-workspace,.thread-scroll,.thread-inner,.utility-content,.files-page,.files-toolbar,.files-segment,.agent-summary-row,.message-content,.composer-box) { min-inline-size: 0; }
+.app-shell :is(.message-bubble,.thread-subject,.proposal-option,.receipt-card,.files-heading,.agent-summary-row,.permission-table-row) { overflow-wrap: anywhere; }
+.app-shell :is(.message-bubble,.proposal-option,.receipt-card) pre { max-inline-size: 100%; overflow-x: auto; white-space: pre-wrap; overflow-wrap: anywhere; }
+.app-shell :is(.message-bubble,.proposal-option) img { max-inline-size: 100%; height: auto; }
+.app-shell .nav-count { font-variant-numeric: tabular-nums; min-inline-size: 1.25em; text-align: center; }
+.app-shell .boot-zone { --boot-line: var(--lx-line); --boot-fill: #edf0f2; }
+.app-shell .boot-zone .boot-row { min-height: 76px; }
+.app-shell .async-status { min-block-size: 20px; margin-block: 8px; }
+.app-shell .queue-search { flex-shrink: 0; }
+.app-shell .thread-composer { flex-shrink: 0; }
+.app-shell .counterparty-avatar { flex-shrink: 0; aspect-ratio: 1; }
+.app-shell .brand-mark img { width: 32px; height: 32px; object-fit: contain; }
+.app-shell :is(.nav-item,.nav-section-heading,.folder-menu-trigger,.queue-search,.thread-tool,.file-download,.button,.composer-foot,.case-chip,.file-scan) svg.lucide { width: var(--icon-sm); height: var(--icon-sm); flex-shrink: 0; }
+.app-shell :is(.utility-menu,.queue-menu,.modal header .icon-button) svg.lucide { width: var(--icon-md); height: var(--icon-md); }
+.app-shell :is(.empty-icon,.page-empty > span) svg.lucide { width: var(--icon-lg); height: var(--icon-lg); }
+@media (max-width: 900px) {
+  .app-shell .utility-content { min-width: 0; max-width: 100%; }
+  .app-shell .thread-inner { padding-inline: 16px; }
+  .app-shell .files-toolbar { align-items: stretch; }
+  .app-shell .files-segment { max-width: 100%; flex-wrap: wrap; }
+  .app-shell .integration-card .agent-card-actions { flex-wrap: wrap; }
+}
+@media (max-width: 700px) {
+  .app-shell .case-layout.inbox-detail-view.split-view { grid-template-columns: minmax(0,1fr); }
+  .app-shell .case-layout.inbox-detail-view.split-view .case-queue { display: none; }
+  .app-shell .split-view .thread-tool[aria-label="Back to list"] { display: inline-flex; }
+  .app-shell .thread-inner { padding: 24px 16px 28px; }
+  .app-shell .thread-toolbar { padding-inline: 8px; }
+  .app-shell .thread-subject { font-size: clamp(24px, 6vw, 32px); }
+  .app-shell .message-content { max-width: 100%; }
+  .app-shell .conversation-message, .app-shell .conversation-message.mine { gap: 8px; padding-inline: 4px; }
+  .app-shell .conversation-event { padding-inline: 8px; flex-wrap: wrap; }
+  .app-shell .participant-duo .participant-card { max-width: 100%; min-width: 0; }
+  .app-shell .participant-copy { flex-wrap: wrap; }
+  .app-shell .files-segment button { padding-inline: 8px; }
+  .app-shell .folder-grid, .app-shell .file-items.grid { grid-template-columns: repeat(auto-fit,minmax(min(100%,180px),1fr)); }
+  .app-shell .enrollment-dialog .runtime-options { grid-template-columns: minmax(0,1fr); }
+  .app-shell .decision-actions, .app-shell .dialog-actions, .app-shell .enroll-footer { flex-wrap: wrap; }
+  .app-shell .decision-bar { flex-wrap: wrap; }
+  .app-shell .modal { max-width: 100%; }
+  .app-shell :is(.queue-search input,.files-search input,.modal input:not([type="checkbox"]):not([type="radio"]),.modal select,.modal textarea,.composer-box textarea) { font-size: 16px; }
+}
+@media (max-width: 900px), (pointer: coarse) {
+  .app-shell :is(.nav-item,.button,.thread-tool,.files-segment button,.files-types button,.decision-bar button,.composer-foot button,.file-download,.folder-context-menu button,.permission-switch-row,.queue-search) { min-height: var(--touch-target); }
+  .app-shell :is(.icon-button,.nav-section-heading button,.folder-menu-trigger,.thread-tool.icon-only,.file-download,.composer-foot button) { min-width: var(--touch-target); min-height: var(--touch-target); }
+  .app-shell .account-actions { padding-block: 2px; }
+  .app-shell .nav-item { padding-block: 4px; }
+}
