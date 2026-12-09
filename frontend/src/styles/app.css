@@ -466,12 +466,9 @@ kbd { color: var(--text-tertiary); font-size: var(--text-micro-size); border: va
 }
 
 @media (max-width: 1279px) {
-  :root { --sidebar-width: 72px; --case-list-width: 340px; }
-  .brand-lockup > span:last-child, .workspace-picker select, .workspace-picker > svg:last-child, .nav-item > span:not(.nav-icon):not(.nav-count), .principal-card > div, .principal-card > .icon-button { display: none; }
-  .workspace-picker { justify-content: center; padding: 0; }
-  .nav-item { grid-template-columns: 1fr; justify-items: center; padding: 0; }
-  .nav-count { position: absolute; right: var(--space-4); top: var(--space-4); }
-  .principal-card { justify-content: center; }
+  /* The product shell keeps a labeled sidebar until the mobile drawer breakpoint.
+     Do not collapse individual labels here: envoi-app.css owns sidebar layout. */
+  :root { --case-list-width: 340px; }
   .workspace-grid.rail-open { grid-template-columns: minmax(0, 1fr); }
   .context-rail { display: none; }
 }
@@ -482,11 +479,6 @@ kbd { color: var(--text-tertiary); font-size: var(--text-micro-size); border: va
   .app-shell { grid-template-columns: 1fr; }
   .primary-nav { position: fixed; left: 0; top: 0; bottom: 0; width: min(19rem, 88vw); height: 100vh; transform: translateX(-100%); transition: transform var(--duration-panel) var(--ease-enter); box-shadow: var(--elevation-3); z-index: var(--z-modal); }
   .primary-nav.is-open { transform: translateX(0); }
-  .brand-lockup > span:last-child, .workspace-picker select, .workspace-picker > svg:last-child, .nav-item > span:not(.nav-icon):not(.nav-count), .principal-card > div, .principal-card > .icon-button { display: block; }
-  .workspace-picker { justify-content: initial; padding: 0 var(--space-12); }
-  .nav-item { grid-template-columns: var(--space-24) 1fr auto; justify-items: initial; padding: 0 var(--space-12); }
-  .nav-count { position: static; }
-  .principal-card { justify-content: flex-start; }
   .nav-scrim { display: block; }
   .topbar { justify-content: flex-start; }
   .application, .topbar, .case-layout, .case-queue { width: 100%; max-width: 100vw; min-width: 0; }
