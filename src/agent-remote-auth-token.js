@@ -100,11 +100,11 @@ export function pkceMatches(verifier, challenge) {
 
 // §6.1 row 2, per grant: every named parameter present once and well formed. Unknown parameters are ignored. Returns the
 // values, or null. `invalid_request` is the only error row 2 gives.
-export function codeGrantParameters(params) {
+export function codeGrantParameters(params, { defaultResource } = {}) {
   const code = params.get('code');
   const redirectUri = params.get('redirect_uri');
   const verifier = params.get('code_verifier');
-  const resource = params.get('resource');
+  const resource = params.get('resource') ?? defaultResource;
   if (typeof code !== 'string' || !codePattern.test(code) || !redirectUri || redirectUri.length > 2048 || !wellFormedVerifier(verifier) || !resource || resource.length > 2048) return null;
   return { code, redirectUri, verifier, resource };
 }

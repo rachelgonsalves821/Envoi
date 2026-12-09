@@ -341,10 +341,9 @@ const openAiPortalStateLimit = 1536;
 
 // The compatibility path is opt-in for one published portal callback. All
 // clients still resolve and validate their metadata and exact redirect first.
-function matchesOpenAiPortal(client, redirectUri, callbackId) {
+export function matchesOpenAiPortalRequest(clientId, redirectUri, callbackId) {
   if (typeof callbackId !== 'string' || !/^[A-Za-z0-9_-]{1,64}$/.test(callbackId)) return false;
-  return client.registration === 'metadata_document'
-    && client.clientId === `https://chatgpt.com/oauth/${callbackId}/client.json`
+  return clientId === `https://chatgpt.com/oauth/${callbackId}/client.json`
     && redirectUri === `https://chatgpt.com/connector/oauth/${callbackId}`;
 }
 // §4.1, x-authorize-checks. Returns one of:
@@ -364,7 +363,8 @@ export function createAuthorizeRequestHandler({ origin, flags, resolveClient, se
     const redirectUri = get('redirect_uri');
     if (!redirectMatches(client.redirectUris, redirectUri)) return envoiPage('invalid_redirect_uri');
     // From here every error goes to the checked redirect_uri (RFC 6749 §4.1.2.1, RFC 9207).
-    const portalRequest = matchesOpenAiPortal(client, redirectUri, openAiPortalCallbackId);
+    const portalRequest = client.registration === 'metadata_document'
+      && matchesOpenAiPortalRequest(client.clientId, redirectUri, openAiPortalCallbackId);
     const state = get('state');
     const stateLimit = portalRequest ? openAiPortalStateLimit : remoteAuthLimits.stateMaxLength;
     const stateValid = state === null || (state.length >= 1 && state.length <= stateLimit && printableAscii.test(state));
