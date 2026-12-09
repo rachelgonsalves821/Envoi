@@ -38,4 +38,14 @@ describe('Quiet Authority token guardrails', () => {
     expect(application).not.toMatch(/#[0-9a-f]{3,8}\b/i);
     expect(styles).not.toMatch(/#[0-9a-f]{3,8}\b/i);
   });
+  it('does not collapse sidebar labels independently of the full-width product sidebar', () => {
+    const styles = readFileSync(`${root}/frontend/src/styles/app.css`, 'utf8');
+    const product = readFileSync(`${root}/frontend/src/styles/envoi-app.css`, 'utf8');
+    expect(styles).not.toContain('--sidebar-width: 72px');
+    expect(styles).not.toMatch(/\.nav-item\s*>\s*span[^{}]*\{[^}]*display:\s*none/);
+    expect(styles).not.toMatch(/\.brand-lockup\s*>\s*span:last-child[^{}]*\{[^}]*display:\s*none/);
+    expect(product).toContain('grid-template-columns: 256px minmax(0, 1fr)');
+    expect(product).toContain('@media (max-width: 900px)');
+  });
+
 });
