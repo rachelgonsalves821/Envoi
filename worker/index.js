@@ -85,8 +85,17 @@ async function probeContainer(env) {
   await container.restartForSettings();
 }
 
+// Temporary Envoi pause. Revert this guard in both Workers before resuming.
+const ENVOI_PAUSED = true;
+
 export default {
   async fetch(request, env) {
+    if (ENVOI_PAUSED) {
+      return new Response('Envoi is temporarily paused.', {
+        status: 503,
+        headers: { 'cache-control': 'no-store', 'retry-after': '86400' }
+      });
+    }
     const url = new URL(request.url);
     if (!isAllowedHostname(url, env.ENVOI_EDGE_ALLOWED_HOSTS)) {
       return new Response('Misdirected Request', {
@@ -108,6 +117,7 @@ export default {
   },
 
   async scheduled(_controller, env) {
+    if (ENVOI_PAUSED) return;
     await probeContainer(env);
   }
 };
