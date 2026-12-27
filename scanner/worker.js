@@ -49,8 +49,17 @@ export class ClamAVContainer extends Container {
   }
 }
 
+// Temporary Envoi pause. Revert this guard in both Workers before resuming.
+const ENVOI_PAUSED = true;
+
 export default {
   async fetch(request, env) {
+    if (ENVOI_PAUSED) {
+      return new Response('Envoi is temporarily paused.', {
+        status: 503,
+        headers: { 'cache-control': 'no-store', 'retry-after': '86400' }
+      });
+    }
     const path = new URL(request.url).pathname;
     if (!((path === '/health' && request.method === 'GET') || (path === '/scan' && request.method === 'POST'))) {
       return json({ error: 'NOT_FOUND' }, 404);
@@ -70,6 +79,7 @@ export default {
   },
 
   async scheduled(_event, env) {
+    if (ENVOI_PAUSED) return;
     const container = getContainer(env.CLAMAV_CONTAINER, CONTAINER_NAME);
     const response = await container.fetch(new Request('https://scanner.internal/health'));
     response.body?.cancel();
